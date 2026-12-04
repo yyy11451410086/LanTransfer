@@ -156,28 +156,6 @@ App 是 **ad-hoc 签名**（`Signature=adhoc`，无 TeamIdentifier）。实测
 SIGN_ID="Developer ID Application: Your Name (TEAMID)" \
 INSTALLER_ID="Developer ID Installer: Your Name (TEAMID)" \
 ./build.sh --pkg
-```
-
-## 正式签名与公证（可选，需付费开发者账号）
-
-如果以后想做到别人下载后**双击即装、零提示**，需要 Apple Developer Program（$99/年）。
-
-1. 从 [Apple Developer](https://developer.apple.com/account/resources/certificates) 创建两张证书并安装到钥匙串：
-   - `Developer ID Application`（签 .app）
-   - `Developer ID Installer`（签 .pkg）
-2. 生成 App 专用密码：https://appleid.apple.com → 登录与安全 → App 专用密码
-3. 存一次公证凭据：
-
-```bash
-xcrun notarytool store-credentials lantransfer \
-  --apple-id "你的AppleID" --team-id "你的TeamID" --password "xxxx-xxxx-xxxx-xxxx"
-```
-
-4. 一键完成签名、打包、提交公证、装订票据：
-
-```bash
-./sign_and_notarize.sh
-```
 
 `build.sh` 也会自动检测证书：只要钥匙串里有 `Developer ID Application`，
 运行 `./build.sh --pkg` 就会自动用正式证书签名，不需要额外操作。
