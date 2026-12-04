@@ -115,24 +115,6 @@ sudo installer -pkg "build/局域网互传-1.0.0.pkg" -target /
 
 注意 `installer` 装到 `/Applications` 需要 root 权限。双击 pkg 则走图形向导。
 
-### 关于 Gatekeeper（没有开发者账号）
-
-App 是 **ad-hoc 签名**（`Signature=adhoc`，无 TeamIdentifier）。实测
-`spctl --assess` 结果是 `rejected`。
-
-这意味着：
-
-| 场景 | 结果 |
-|---|---|
-| 在**本机**构建、本机运行 | 正常，无提示 |
-| 拷给别人，别人双击 App | 会提示「无法验证开发者」 |
-| 拷给别人，先运行「首次安装.command」 | 正常，无提示 |
-| 拷给别人，手动去「隐私与安全性」点「仍要打开」 | 正常 |
-
-没有 Apple 开发者账号（$99/年）就拿不到 `Developer ID` 证书，
-也就做不到「别人双击完全无提示」——这是 macOS 的机制，绕不过去。
-但用上面的方法，接收方只要多点一步，体验影响很小。
-
 ## 构建
 
 ```bash
