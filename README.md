@@ -1,7 +1,6 @@
 # 局域网互传
 
 macOS 原生文件互传工具。两台 Mac 之间直接传文件，不用 SSH、不用网盘、不用 U 盘。
-传 17G 这种大文件也能断点续传。
 
 无第三方依赖，纯 Swift + AppKit/SwiftUI，App 本体 2 MB。
 
