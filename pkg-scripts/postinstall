@@ -1,0 +1,43 @@
+#!/bin/bash
+# 局域网互传 pkg 安装后配置
+#
+# 做三件事：
+#   1. 去掉隔离属性，避免 Gatekeeper 提示「无法验证开发者」或「已损坏」
+#   2. 重新做一次本地签名（清 xattr 后签名缓存可能失效）
+#   3. 注册防火墙例外（如果防火墙已开启），让接收端能被局域网访问
+#
+# 注意：pkg 的 postinstall 以 root 身份运行，这里操作的是系统级配置。
+
+APP="/Applications/局域网互传.app"
+
+if [[ ! -d "$APP" ]]; then
+    echo "未找到 $APP，跳过后续配置" >&2
+    exit 0
+fi
+
+# ---------------------------------------------------------------- 1. 去隔离
+/usr/bin/xattr -cr "$APP" 2>/dev/null || true
+# .app 内部可能还有残留
+/usr/bin/find "$APP" -name "._*" -delete 2>/dev/null || true
+
+# ---------------------------------------------------------------- 2. 重新签名
+# 用本地 ad-hoc 签名重新封签，保证签名缓存与内容一致。
+# 签名失败不中止安装（可能是只读卷或权限问题）。
+if /usr/bin/codesign --force --deep --sign - "$APP" 2>/dev/null; then
+    echo "已完成本地签名"
+else
+    echo "本地签名跳过（不影响使用）" >&2
+fi
+
+# ---------------------------------------------------------------- 3. 防火墙
+FW_STATE="$(/usr/libexec/ApplicationFirewall/socketfilterfw --getglobalstate 2>/dev/null)"
+if echo "$FW_STATE" | grep -q "enabled"; then
+    # 添加并放行（需要 root，这里就是 root）
+    /usr/libexec/ApplicationFirewall/socketfilterfw --add "$APP" >/dev/null 2>&1 || true
+    /usr/libexec/ApplicationFirewall/socketfilterfw --unblockapp "$APP" >/dev/null 2>&1 || true
+    echo "已配置防火墙例外"
+else
+    echo "防火墙未开启，无需配置"
+fi
+
+exit 0

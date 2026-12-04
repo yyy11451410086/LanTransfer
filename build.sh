@@ -158,13 +158,14 @@ if [[ $DO_PKG -eq 1 ]]; then
     echo "==> 打包安装包"
     mkdir -p build/products build/scripts
 
-    cat > build/scripts/postinstall <<'SCRIPT'
-#!/bin/bash
-APP="/Applications/局域网互传.app"
-[[ -d "$APP" ]] && /usr/bin/xattr -dr com.apple.quarantine "$APP" 2>/dev/null || true
-exit 0
-SCRIPT
-    chmod +x build/scripts/postinstall
+    # 安装前检测系统版本 / 端口，安装后去隔离 + 重签 + 防火墙
+    if [[ -d pkg-scripts ]]; then
+        cp pkg-scripts/preinstall pkg-scripts/postinstall build/scripts/
+        chmod +x build/scripts/preinstall build/scripts/postinstall
+        echo "   已加入环境检测脚本（preinstall / postinstall）"
+    else
+        echo "   ⚠️  未找到 pkg-scripts，跳过环境检测"
+    fi
 
     # 用 --root 方式：让 payload 自带 Applications/ 前缀，
     # 这样双击安装（→ /Applications）和 installer -target 都能正确落位。

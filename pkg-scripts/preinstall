@@ -1,0 +1,59 @@
+#!/bin/bash
+# 局域网互传 pkg 安装前检测
+#
+# 说明：pkg 的 preinstall 脚本在展开 payload 之前运行。
+# 这里做三件事：
+#   1. 系统版本检测（< macOS 13 直接中止安装，而不是装完打不开）
+#   2. 架构检测（确认是 Intel 或 Apple Silicon）
+#   3. 端口占用检测（7777 被别的程序占着，接收功能会失效）
+#
+# 退出码非 0 会中止安装，stderr 内容会显示在安装器窗口里。
+
+APP_NAME="局域网互传"
+MIN_MACOS_MAJOR=13
+PORT=7777
+
+say() { echo "$@" >&2; }
+
+# ---------------------------------------------------------------- 1. 系统版本
+OS_VER="$(/usr/bin/sw_vers -productVersion 2>/dev/null)"
+OS_MAJOR="${OS_VER%%.*}"
+
+if [[ -z "$OS_MAJOR" ]] || ! [[ "$OS_MAJOR" =~ ^[0-9]+$ ]]; then
+    say "无法确定 macOS 版本，安装中止。"
+    exit 1
+fi
+
+if (( OS_MAJOR < MIN_MACOS_MAJOR )); then
+    say "──────────────────────────────────────"
+    say " 需要更高版本的 macOS"
+    say "──────────────────────────────────────"
+    say ""
+    say " 当前系统：macOS $OS_VER"
+    say " 最低要求：macOS $MIN_MACOS_MAJOR"
+    say ""
+    say " 安装已中止。请先升级系统，"
+    say " 或联系提供者获取兼容旧系统的版本。"
+    exit 1
+fi
+
+# ---------------------------------------------------------------- 2. 架构
+ARCH="$(/usr/bin/uname -m)"
+case "$ARCH" in
+    arm64|x86_64) ;;
+    *)
+        say "不支持的处理器架构：$ARCH"
+        exit 1
+        ;;
+esac
+
+# ---------------------------------------------------------------- 3. 端口占用
+# 只在已经有监听时提示；不中止，因为用户可能只是暂时占用。
+if /usr/sbin/lsof -nP -iTCP:$PORT -sTCP:LISTEN >/dev/null 2>&1; then
+    OWNER="$(/usr/sbin/lsof -nP -iTCP:$PORT -sTCP:LISTEN 2>/dev/null | awk 'NR==2{print $1}' | head -1)"
+    say "注意：端口 $PORT 当前被占用（${OWNER:-未知程序}）。"
+    say "安装会继续，但「接收」功能需要在该程序退出后才能使用。"
+    # 不 exit，让安装继续
+fi
+
+exit 0
