@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <!-- 允许接受局域网入站连接（接收端的监听） -->
+    <key>com.apple.security.network.server</key>
+    <true/>
+    <!-- 允许主动连接对方（发送端） -->
+    <key>com.apple.security.network.client</key>
+    <true/>
+    <!-- 读写用户选择的文件（发送）和写入保存目录（接收） -->
+    <key>com.apple.security.files.user-selected.read-write</key>
+    <true/>
+    <!-- 访问下载目录作为默认保存位置 -->
+    <key>com.apple.security.files.downloads.read-write</key>
+    <true/>
+</dict>
+</plist>
