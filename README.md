@@ -1,7 +1,6 @@
 # 局域网互传
 
 macOS 原生文件互传工具。两台 Mac 之间直接传文件，不用 SSH、不用网盘、不用 U 盘。
-传 17G 这种大文件也能断点续传。
 
 无第三方依赖，纯 Swift + AppKit/SwiftUI，App 本体 2 MB。
 
@@ -116,24 +115,6 @@ sudo installer -pkg "build/局域网互传-1.0.0.pkg" -target /
 
 注意 `installer` 装到 `/Applications` 需要 root 权限。双击 pkg 则走图形向导。
 
-### 关于 Gatekeeper（没有开发者账号）
-
-App 是 **ad-hoc 签名**（`Signature=adhoc`，无 TeamIdentifier）。实测
-`spctl --assess` 结果是 `rejected`。
-
-这意味着：
-
-| 场景 | 结果 |
-|---|---|
-| 在**本机**构建、本机运行 | 正常，无提示 |
-| 拷给别人，别人双击 App | 会提示「无法验证开发者」 |
-| 拷给别人，先运行「首次安装.command」 | 正常，无提示 |
-| 拷给别人，手动去「隐私与安全性」点「仍要打开」 | 正常 |
-
-没有 Apple 开发者账号（$99/年）就拿不到 `Developer ID` 证书，
-也就做不到「别人双击完全无提示」——这是 macOS 的机制，绕不过去。
-但用上面的方法，接收方只要多点一步，体验影响很小。
-
 ## 构建
 
 ```bash
@@ -156,28 +137,6 @@ App 是 **ad-hoc 签名**（`Signature=adhoc`，无 TeamIdentifier）。实测
 SIGN_ID="Developer ID Application: Your Name (TEAMID)" \
 INSTALLER_ID="Developer ID Installer: Your Name (TEAMID)" \
 ./build.sh --pkg
-```
-
-## 正式签名与公证（可选，需付费开发者账号）
-
-如果以后想做到别人下载后**双击即装、零提示**，需要 Apple Developer Program（$99/年）。
-
-1. 从 [Apple Developer](https://developer.apple.com/account/resources/certificates) 创建两张证书并安装到钥匙串：
-   - `Developer ID Application`（签 .app）
-   - `Developer ID Installer`（签 .pkg）
-2. 生成 App 专用密码：https://appleid.apple.com → 登录与安全 → App 专用密码
-3. 存一次公证凭据：
-
-```bash
-xcrun notarytool store-credentials lantransfer \
-  --apple-id "你的AppleID" --team-id "你的TeamID" --password "xxxx-xxxx-xxxx-xxxx"
-```
-
-4. 一键完成签名、打包、提交公证、装订票据：
-
-```bash
-./sign_and_notarize.sh
-```
 
 `build.sh` 也会自动检测证书：只要钥匙串里有 `Developer ID Application`，
 运行 `./build.sh --pkg` 就会自动用正式证书签名，不需要额外操作。
