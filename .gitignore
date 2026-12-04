@@ -26,3 +26,11 @@ xcuserdata/
 __pycache__/
 *.pyc
 安装包/
+
+# Windows 构建产物（走 Release 分发）
+windows/dist/
+windows/installer/LANTransfer.exe
+*.exe
+*.dll
+*.ico
+!windows/installer/app.ico
